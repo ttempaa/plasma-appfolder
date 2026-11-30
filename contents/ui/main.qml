@@ -600,8 +600,8 @@ PlasmoidItem {
         onHovered: hovered => hovered ? popupCloseTimer.stop() : popupCloseTimer.restart()
 
         // reposition when the size settles: the first show lays the content out late
-        onWidthChanged: if (visible) root.placePopup()
-        onHeightChanged: if (visible) root.placePopup()
+        onWidthChanged: if (visible && windowSettled()) root.placePopup()
+        onHeightChanged: if (visible && windowSettled()) root.placePopup()
     }
 
     Timer {

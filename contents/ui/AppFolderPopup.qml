@@ -22,6 +22,11 @@ PlasmaCore.Dialog {
     readonly property alias contentImplicitWidth: popupContent.implicitWidth
     readonly property alias contentImplicitHeight: popupContent.implicitHeight
 
+    function windowSettled() {
+        return width === Math.floor(popupContent.implicitWidth + margins.left + margins.right)
+            && height === Math.floor(popupContent.implicitHeight + margins.top + margins.bottom);
+    }
+
     location: PlasmaCore.Types.Floating
     // the popup must survive focus loss while a launcher is dragged out of it
     hideOnWindowDeactivate: !dragging
@@ -53,9 +58,11 @@ PlasmaCore.Dialog {
             popup.maxVisibleRows * popup.cellPx
         ) + Kirigami.Units.largeSpacing * 2
 
-        // the dialog overwrites width/height with explicit values once shown
-        width: implicitWidth
-        height: implicitHeight
+        // the dialog floors the item size on its own resizes
+        onImplicitWidthChanged: width = implicitWidth
+        onImplicitHeightChanged: height = implicitHeight
+        onWidthChanged: if (width < implicitWidth) width = implicitWidth
+        onHeightChanged: if (height < implicitHeight) height = implicitHeight
 
         HoverHandler {
             onHoveredChanged: popup.hovered(hovered)
