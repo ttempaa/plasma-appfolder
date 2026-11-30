@@ -2,7 +2,6 @@ import QtQuick
 import QtQuick.Controls as QQC2
 
 import org.kde.plasma.core as PlasmaCore
-import org.kde.plasma.extras as PlasmaExtras
 import org.kde.kirigami as Kirigami
 
 import "code/Icons.js" as Icons
@@ -118,12 +117,13 @@ PlasmaCore.Dialog {
                                         source: modelData ? modelData.icon : ""
                                     }
 
-                                    PlasmaExtras.ShadowedLabel {
+                                    QQC2.Label {
                                         width: tile.width
                                         horizontalAlignment: Text.AlignHCenter
                                         wrapMode: Text.Wrap
                                         elide: Text.ElideRight
                                         maximumLineCount: 2
+                                        textFormat: Text.PlainText
                                         text: modelData ? modelData.name : ""
                                     }
                                 }

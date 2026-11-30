@@ -123,12 +123,13 @@ PlasmaCore.Dialog {
                 Layout.alignment: Qt.AlignVCenter
                 implicitWidth: 16
                 implicitHeight: 16
+                color: Kirigami.Theme.highlightedTextColor
                 source: pill.vertical ? "transform-move-vertical" : "transform-move-horizontal"
             }
 
             QQC2.Label {
                 Layout.alignment: Qt.AlignVCenter
-                color: "white"
+                color: Kirigami.Theme.highlightedTextColor
                 font.bold: true
                 text: pill.value
             }
@@ -198,9 +199,9 @@ PlasmaCore.Dialog {
             width: controlColumn.implicitWidth + Kirigami.Units.gridUnit * 2
             height: controlColumn.implicitHeight + Kirigami.Units.gridUnit
             radius: Kirigami.Units.largeSpacing
-            color: "#e0222222"
+            color: Qt.alpha(Kirigami.Theme.backgroundColor, 0.88)
             border.width: 1
-            border.color: "#40ffffff"
+            border.color: Qt.alpha(Kirigami.Theme.textColor, 0.25)
 
             ColumnLayout {
                 id: controlColumn
@@ -210,7 +211,7 @@ PlasmaCore.Dialog {
 
                 QQC2.Label {
                     Layout.alignment: Qt.AlignHCenter
-                    color: "white"
+                    color: Kirigami.Theme.textColor
                     text: i18n("Drag the bands to where the popup must not go, then press Done or Esc")
                 }
 
