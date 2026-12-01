@@ -40,10 +40,10 @@
 
 ### Из релизов
 
-Скачайте `plasma-appfolder.plasmoid` со [страницы релизов](https://github.com/ttempaa/plasma-appfolder/releases):
+Скачайте `plasma-appfolder-<version>.plasmoid` со [страницы релизов](https://github.com/ttempaa/plasma-appfolder/releases):
 
 ```sh
-kpackagetool6 --type Plasma/Applet --install plasma-appfolder.plasmoid
+kpackagetool6 --type Plasma/Applet --install plasma-appfolder-<version>.plasmoid
 ```
 
 ### Из исходников

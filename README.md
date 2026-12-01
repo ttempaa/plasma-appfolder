@@ -40,10 +40,10 @@ Right-click the desktop → “Add Widgets…” → “Get New Widgets…”, s
 
 ### From releases
 
-Download `plasma-appfolder.plasmoid` from the [releases page](https://github.com/ttempaa/plasma-appfolder/releases):
+Download `plasma-appfolder-<version>.plasmoid` from the [releases page](https://github.com/ttempaa/plasma-appfolder/releases):
 
 ```sh
-kpackagetool6 --type Plasma/Applet --install plasma-appfolder.plasmoid
+kpackagetool6 --type Plasma/Applet --install plasma-appfolder-<version>.plasmoid
 ```
 
 ### From source
