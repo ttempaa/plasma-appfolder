@@ -86,7 +86,7 @@ msgid "File name"
 msgstr "Имя файла"
 
 msgid "Order of the shortcuts in the icon and the popup."
-msgstr "Порядок ярлыков в значке и всплывающем окне."
+msgstr "Порядок ярлыков в значке и во всплывающей панели."
 
 msgid "How many mini-icons the composite shows. Auto grows with the folder contents."
 msgstr "Сколько мини-значков показывает составная иконка. В режиме «Авто» сетка растёт вместе с содержимым папки."
