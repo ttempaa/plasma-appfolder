@@ -11,6 +11,8 @@
         "Icon": "/icons/com.github.ttempaa.plasma.appfolder.svg",
         "Category": "Application Launchers",
         "License": "MIT",
+        "Website": "https://github.com/ttempaa/plasma-appfolder",
+        "BugReportUrl": "https://github.com/ttempaa/plasma-appfolder/issues",
         "Authors": [
             {
                 "Name": "ttempaa"
