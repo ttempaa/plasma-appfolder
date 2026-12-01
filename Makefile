@@ -12,8 +12,13 @@ DIST      := dist/plasma-appfolder-$(VERSION).plasmoid
 .DEFAULT_GOAL := check
 .PHONY: lint check syntax i18n dist install upgrade restart clean
 
+# qmllint's text report drops some errors, the JSON one has them all
 lint:
-	$(QMLLINT) -I $(QMLDIR) $(QML_FILES)
+	@report=$$(mktemp); \
+	$(QMLLINT) -I $(QMLDIR) --missing-property error --json $$report $(QML_FILES) >/dev/null 2>&1; status=$$?; \
+	jq -r '.files[] | .filename as $$f | .warnings[] | select(.id != "unqualified") | "\(.type): \($$f):\(.line):\(.column): \(.message)"' $$report; \
+	jq -r '"unqualified access findings, not gated: \([.files[].warnings[] | select(.id == "unqualified")] | length)"' $$report; \
+	rm -f $$report; exit $$status
 
 check: syntax
 	$(MSGFMT) --check -o /dev/null po/ru.po

@@ -19,6 +19,7 @@ PlasmoidItem {
 
     Plasmoid.backgroundHints: PlasmaCore.Types.NoBackground
 
+    readonly property var config: Plasmoid.configuration
     // the label may be wider than the icon (up to 1.75x), so long names
     // wrap naturally instead of breaking mid-word
     implicitWidth: Math.max(root.cellSize, Math.min(Math.ceil(labelOneLine.width) + 2, Math.round(root.cellSize * 1.75)))
@@ -28,7 +29,7 @@ PlasmoidItem {
     Layout.minimumHeight: root.implicitHeight
 
     readonly property url folderUrl: {
-        const raw = Plasmoid.configuration.folder || "";
+        const raw = root.config.folder || "";
         if (!raw) {
             return "";
         }
@@ -36,10 +37,10 @@ PlasmoidItem {
     }
 
     readonly property string folderName: {
-        if (Plasmoid.configuration.labelText) {
-            return Plasmoid.configuration.labelText;
+        if (root.config.labelText) {
+            return root.config.labelText;
         }
-        const raw = Plasmoid.configuration.folder || "";
+        const raw = root.config.folder || "";
         if (!raw) {
             return i18n("Not configured");
         }
@@ -92,7 +93,7 @@ PlasmoidItem {
 
         interval: 50
         onTriggered: {
-            const sortMode = Plasmoid.configuration.sortMode || "name";
+            const sortMode = root.config.sortMode || "name";
             root.visibleApps = DesktopFile.visibleApps(root.apps, sortMode);
         }
     }
@@ -169,7 +170,7 @@ PlasmoidItem {
 
     // sorting is not a binding input: recompute the visible list when it changes
     Connections {
-        target: Plasmoid.configuration
+        target: root.config
         function onValueChanged(key) {
             if (key === "sortMode") {
                 root.syncVisibleApps();
@@ -202,10 +203,10 @@ PlasmoidItem {
     }
 
     readonly property int gridCols: {
-        const mode = Plasmoid.configuration.gridMode || "auto";
+        const mode = root.config.gridMode || "auto";
         if (mode === "auto") {
             // smallest square that fits everything, bounded by the user's max
-            const max = Math.min(4, Math.max(2, Plasmoid.configuration.gridMax || 3));
+            const max = Math.min(4, Math.max(2, root.config.gridMax || 3));
             let cols = 2;
             while (cols < max && visibleApps.length > cols * cols) {
                 ++cols;
@@ -215,8 +216,8 @@ PlasmoidItem {
         return Math.min(4, Math.max(2, parseInt(mode) || 2));
     }
     readonly property int compositeCount: Math.min(visibleApps.length, gridCols * gridCols)
-    readonly property bool showFrame: Plasmoid.configuration.showFrame !== false
-    readonly property int cellSize: Plasmoid.configuration.iconSize > 0 ? Plasmoid.configuration.iconSize : 64
+    readonly property bool showFrame: root.config.showFrame !== false
+    readonly property int cellSize: root.config.iconSize > 0 ? root.config.iconSize : 64
 
     // screen margins are shared by every instance, not per-widget settings
     QtObject {
@@ -235,7 +236,7 @@ PlasmoidItem {
                 return;
             }
             reading = true;
-            configExec.connectSource(SharedConf.readAllCmd());
+            sharedConfigExec.connectSource(SharedConf.readAllCmd());
         }
 
         function applyConfig(stdout) {
@@ -262,10 +263,10 @@ PlasmoidItem {
         // still at its schema default) picks up the shared defaults for
         // new widgets; anything the user configured wins
         function applyDefaultsOnce(vals) {
-            if (Plasmoid.configuration.defaultsApplied) {
+            if (root.config.defaultsApplied) {
                 return;
             }
-            Plasmoid.configuration.defaultsApplied = true;
+            root.config.defaultsApplied = true;
             // [key, schema default] pairs from main.xml; untouched means
             // the value still falls back to the default or equals it — an
             // explicit 0 int or an inverted bool counts as user-configured
@@ -286,7 +287,7 @@ PlasmoidItem {
             for (let i = 0; i < defs.length; ++i) {
                 const key = defs[i][0];
                 const def = defs[i][1];
-                const v = Plasmoid.configuration[key];
+                const v = root.config[key];
                 if (typeof def === "boolean") {
                     untouched = v !== !def;
                 } else if (typeof def === "number") {
@@ -302,22 +303,22 @@ PlasmoidItem {
                 return;
             }
             if (vals.defaults.iconSize !== null) {
-                Plasmoid.configuration.iconSize = vals.defaults.iconSize;
+                root.config.iconSize = vals.defaults.iconSize;
             }
             if (vals.defaults.gridMode !== null) {
-                Plasmoid.configuration.gridMode = vals.defaults.gridMode;
+                root.config.gridMode = vals.defaults.gridMode;
             }
             if (vals.defaults.gridMax !== null) {
-                Plasmoid.configuration.gridMax = vals.defaults.gridMax;
+                root.config.gridMax = vals.defaults.gridMax;
             }
             if (vals.defaults.sortMode !== null) {
-                Plasmoid.configuration.sortMode = vals.defaults.sortMode;
+                root.config.sortMode = vals.defaults.sortMode;
             }
             if (vals.defaults.showFrame !== null) {
-                Plasmoid.configuration.showFrame = vals.defaults.showFrame;
+                root.config.showFrame = vals.defaults.showFrame;
             }
             if (vals.defaults.openOnHover !== null) {
-                Plasmoid.configuration.openOnHover = vals.defaults.openOnHover;
+                root.config.openOnHover = vals.defaults.openOnHover;
             }
         }
     }
@@ -326,11 +327,11 @@ PlasmoidItem {
     property bool sharedDefaultsConfigured: false
 
     Plasma5Support.DataSource {
-        id: configExec
+        id: sharedConfigExec
 
         engine: "executable"
         onNewData: (sourceName, data) => {
-            configExec.disconnectSource(sourceName);
+            sharedConfigExec.disconnectSource(sourceName);
             sharedConfig.applyConfig(((data["stdout"] ?? "") + ""));
         }
     }
@@ -461,18 +462,18 @@ PlasmoidItem {
             const path = (lines[0] || "").trim();
             // mkdir may lose a race for the folder name; its && then skips
             // the path line and the icon-size index lands first
-            if (path.startsWith("/") && (Plasmoid.configuration.folder || "") === "") {
-                Plasmoid.configuration.folder = path;
-                if (!Plasmoid.configuration.labelText) {
+            if (path.startsWith("/") && (root.config.folder || "") === "") {
+                root.config.folder = path;
+                if (!root.config.labelText) {
                     // the on-disk folder name is latin; the label is localized
-                    Plasmoid.configuration.labelText = i18n("Applications");
+                    root.config.labelText = i18n("Applications");
                 }
                 const idx = parseInt((lines[1] || "").trim(), 10);
                 const size = isNaN(idx) ? 0 : (iconSizeLadder[idx] ?? 0);
-                if (size >= 16 && Plasmoid.configuration.iconSize === 64
+                if (size >= 16 && root.config.iconSize === 64
                         && !root.sharedDefaultsConfigured) {
                     // size a fresh widget like the desktop icons
-                    Plasmoid.configuration.iconSize = size;
+                    root.config.iconSize = size;
                 }
             }
         }
@@ -480,7 +481,7 @@ PlasmoidItem {
 
     // a fresh widget gets its own folder under the shared data dir right away, so launchers can be dropped onto it immediately
     function ensureManagedFolder() {
-        if ((Plasmoid.configuration.folder || "") !== "") {
+        if ((root.config.folder || "") !== "") {
             return;
         }
         managedFolderExec.connectSource(SharedConf.managedFolderCmd());
@@ -532,8 +533,8 @@ PlasmoidItem {
         const freeLeft = dLeft / waW;
         const freeRight = dRight / waW;
 
-        const prefSide = Plasmoid.configuration.autoPreference || "up";
-        const tolerance = Math.max(0, Plasmoid.configuration.autoBias || 0) / 100;
+        const prefSide = root.config.autoPreference || "up";
+        const tolerance = Math.max(0, root.config.autoBias || 0) / 100;
         let side = Placement.pickSide(freeUp, freeDown, freeLeft, freeRight, prefSide, tolerance);
 
         const opposite = { up: "down", down: "up", left: "right", right: "left" };
@@ -556,7 +557,7 @@ PlasmoidItem {
         if (!win) {
             return;
         }
-        const mode = Plasmoid.configuration.popupPlacement || "auto";
+        const mode = root.config.popupPlacement || "auto";
         const side = mode === "auto" ? root.autoSide() : mode;
 
         const gap = Kirigami.Units.largeSpacing;
@@ -628,7 +629,7 @@ PlasmoidItem {
         cursorShape: Qt.PointingHandCursor
 
         onHoveredChanged: {
-            if (!Plasmoid.configuration.openOnHover) {
+            if (!root.config.openOnHover) {
                 return;
             }
             if (hovered) {

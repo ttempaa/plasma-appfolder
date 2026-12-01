@@ -21,10 +21,11 @@ PlasmaCore.Dialog {
     // pre-show size estimation before the dialog has a frame geometry
     readonly property alias contentImplicitWidth: popupContent.implicitWidth
     readonly property alias contentImplicitHeight: popupContent.implicitHeight
+    readonly property var frameMargins: margins
 
     function windowSettled() {
-        return width === Math.floor(popupContent.implicitWidth + margins.left + margins.right)
-            && height === Math.floor(popupContent.implicitHeight + margins.top + margins.bottom);
+        return width === Math.floor(popupContent.implicitWidth + frameMargins.left + frameMargins.right)
+            && height === Math.floor(popupContent.implicitHeight + frameMargins.top + frameMargins.bottom);
     }
 
     location: PlasmaCore.Types.Floating
