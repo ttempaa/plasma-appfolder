@@ -27,8 +27,8 @@
             <default>12</default>
         </entry>
         <entry name="iconSize" type="Int">
-            <label>Icon size in pixels</label>
-            <default>64</default>
+            <label>Icon size in pixels, 0 follows the desktop icons</label>
+            <default>0</default>
         </entry>
         <entry name="gridMode" type="String">
             <label>Composite grid: auto, 2, 3, 4</label>

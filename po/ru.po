@@ -61,8 +61,8 @@ msgstr "Огромные (128 px)"
 msgid "Maximum (256 px)"
 msgstr "Максимальные (256 px)"
 
-msgid "Match your desktop icon size for a perfect fit."
-msgstr "Выберите тот же размер, что у значков рабочего стола, для идеального совпадения."
+msgid "Size of the widget icon and of the shortcuts in the popup. \"Follow desktop icons\" tracks the desktop icon size."
+msgstr "Размер значка виджета и ярлыков во всплывающей панели. «Как на рабочем столе» следует за размером значков рабочего стола."
 
 msgid "Grid:"
 msgstr "Сетка:"
@@ -241,6 +241,9 @@ msgstr "Медленно (%1 мс)"
 
 msgid "Duration of the animated effects in the popups of all app folder widgets."
 msgstr "Длительность анимаций во всплывающих панелях всех папок-виджетов."
+
+msgid "Follow desktop icons"
+msgstr "Как на рабочем столе"
 
 msgid "New widgets"
 msgstr "Новые виджеты"

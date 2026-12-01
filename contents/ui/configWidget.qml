@@ -24,7 +24,7 @@ Item {
     property int cfg_gridMax: 3
     property string cfg_sortMode: "name"
     property int cfg_autoBias: 12
-    property int cfg_iconSize: 64
+    property int cfg_iconSize: 0
     QQC2.ScrollView {
         id: pageScroll
 
@@ -94,6 +94,7 @@ Item {
                     Kirigami.FormData.label: i18n("Size:")
                     textRole: "text"
                     model: [
+                        { text: i18n("Follow desktop icons"), value: 0 },
                         { text: i18n("Small (22 px)"), value: 22 },
                         { text: i18n("Medium (32 px)"), value: 32 },
                         { text: i18n("Large (48 px)"), value: 48 },
@@ -111,7 +112,7 @@ Item {
                             }
                         }
                     }
-                    QQC2.ToolTip.text: i18n("Match your desktop icon size for a perfect fit.")
+                    QQC2.ToolTip.text: i18n("Size of the widget icon and of the shortcuts in the popup. \"Follow desktop icons\" tracks the desktop icon size.")
                     QQC2.ToolTip.visible: hovered
                 }
 

@@ -13,6 +13,7 @@ import "code/SharedConf.js" as SharedConf
 import "code/Paths.js" as Paths
 import "code/Shell.js" as Shell
 import "code/DesktopFile.js" as DesktopFile
+import "code/Icons.js" as Icons
 
 PlasmoidItem {
     id: root
@@ -217,7 +218,11 @@ PlasmoidItem {
     }
     readonly property int compositeCount: Math.min(visibleApps.length, gridCols * gridCols)
     readonly property bool showFrame: root.config.showFrame !== false
-    readonly property int cellSize: root.config.iconSize > 0 ? root.config.iconSize : 64
+    readonly property int cellSize: root.config.iconSize > 0 ? root.config.iconSize : (root.desktopIconSize || 64)
+
+    readonly property var desktopConfig: Plasmoid.containment.configuration
+    // pixels of the desktop icons for a widget with iconSize 0
+    readonly property int desktopIconSize: Icons.desktopSize(desktopConfig.iconSize)
 
     // screen margins are shared by every instance, not per-widget settings
     QtObject {
@@ -254,10 +259,7 @@ PlasmoidItem {
             marginBottom = vals.marginBottom;
             marginLeft = vals.marginLeft;
             animationSpeed = vals.animationSpeed;
-            sharedDefaultsConfigured = vals.defaultsConfigured;
             applyDefaultsOnce(vals);
-            // strictly after the shared defaults settled, so an explicit
-            // shared value always wins over the desktop-size detection
             ensureManagedFolder();
         }
 
@@ -269,13 +271,12 @@ PlasmoidItem {
                 return;
             }
             root.config.defaultsApplied = true;
-            // [key, schema default] pairs from main.xml; untouched means
-            // the value still falls back to the default or equals it — an
-            // explicit 0 int or an inverted bool counts as user-configured
+            // [key, schema default] pairs from main.xml; untouched means every
+            // value reads as its default
             const defs = [
                 ["folder", ""],
                 ["labelText", ""],
-                ["iconSize", 64],
+                ["iconSize", 0],
                 ["gridMode", "auto"],
                 ["gridMax", 3],
                 ["sortMode", "name"],
@@ -301,12 +302,10 @@ PlasmoidItem {
                     break;
                 }
             }
-            if (!untouched || !vals.hasDefaults) {
+            if (!untouched) {
                 return;
             }
-            if (vals.defaults.iconSize !== null) {
-                root.config.iconSize = vals.defaults.iconSize;
-            }
+            root.config.iconSize = vals.defaults.iconSize;
             if (vals.defaults.gridMode !== null) {
                 root.config.gridMode = vals.defaults.gridMode;
             }
@@ -324,9 +323,6 @@ PlasmoidItem {
             }
         }
     }
-
-    // the desktop-size detection may size a fresh widget only until the user has saved shared defaults at least once
-    property bool sharedDefaultsConfigured: false
 
     Plasma5Support.DataSource {
         id: sharedConfigExec
@@ -447,35 +443,14 @@ PlasmoidItem {
 
         engine: "executable"
 
-        // the desktop folder containment stores its icon size as an index
-        // into this ladder (same Kirigami units as the containment itself)
-        readonly property var iconSizeLadder: [
-            Kirigami.Units.iconSizes.smallMedium,
-            Kirigami.Units.iconSizes.medium,
-            Kirigami.Units.iconSizes.large,
-            Kirigami.Units.iconSizes.huge,
-            Kirigami.Units.iconSizes.large * 2,
-            Kirigami.Units.iconSizes.enormous
-        ]
-
         onNewData: (sourceName, data) => {
             managedFolderExec.disconnectSource(sourceName);
-            const lines = (((data["stdout"] ?? "") + "").trim()).split("\n");
-            const path = (lines[0] || "").trim();
-            // mkdir may lose a race for the folder name; its && then skips
-            // the path line and the icon-size index lands first
+            const path = (((data["stdout"] ?? "") + "").trim()).split("\n")[0].trim();
             if (path.startsWith("/") && (root.config.folder || "") === "") {
                 root.config.folder = path;
                 if (!root.config.labelText) {
                     // the on-disk folder name is latin; the label is localized
                     root.config.labelText = i18n("Applications");
-                }
-                const idx = parseInt((lines[1] || "").trim(), 10);
-                const size = isNaN(idx) ? 0 : (iconSizeLadder[idx] ?? 0);
-                if (size >= 16 && root.config.iconSize === 64
-                        && !root.sharedDefaultsConfigured) {
-                    // size a fresh widget like the desktop icons
-                    root.config.iconSize = size;
                 }
             }
         }

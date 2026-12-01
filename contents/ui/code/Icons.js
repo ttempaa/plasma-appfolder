@@ -8,6 +8,13 @@
 
 var STEPS = [8, 16, 22, 32, 48, 64, 96, 128, 256];
 
+// pixels behind the seven steps of the stock desktop containment's icon-size slider
+var DESKTOP_SIZES = [22, 32, 48, 64, 96, 128, 256];
+
+function desktopSize(index) {
+    return DESKTOP_SIZES[index] ?? 0;
+}
+
 // largest stock size that fits into v
 function stepDown(v) {
     var s = STEPS[0];

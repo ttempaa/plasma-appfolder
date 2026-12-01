@@ -25,7 +25,7 @@ Item {
     property string animationSpeed: "system"
 
     // defaults applied to newly added widgets
-    property int defaultIconSize: 64
+    property int defaultIconSize: 0
     property string defaultGridMode: "auto"
     property int defaultGridMax: 3
     property string defaultSortMode: "name"
@@ -347,6 +347,7 @@ Item {
                     Kirigami.FormData.label: i18n("Size:")
                     textRole: "text"
                     model: [
+                        { text: i18n("Follow desktop icons"), value: 0 },
                         { text: i18n("Small (22 px)"), value: 22 },
                         { text: i18n("Medium (32 px)"), value: 32 },
                         { text: i18n("Large (48 px)"), value: 48 },
