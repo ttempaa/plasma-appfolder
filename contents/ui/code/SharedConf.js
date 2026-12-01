@@ -1,5 +1,7 @@
 .pragma library
 
+.import "Shell.js" as Shell
+
 // Everything the widget family owns lives under one data dir:
 // ~/.local/share/plasma-appfolder/ — appfolder.conf and auto-created launcher folders
 var DATA_DIR = "plasma-appfolder";
@@ -127,7 +129,7 @@ function writeGroupCmd(group, values) {
     var parts = [];
     for (var k in values) {
         parts.push("kwriteconfig6 --file " + f + " --group " + group
-            + " --key " + k + " " + values[k]);
+            + " --key " + k + " " + Shell.quote(String(values[k])));
     }
     return parts.join("; ");
 }
@@ -148,7 +150,7 @@ function writeDefaultsCmd(defaults) {
                 + " --key " + k + " --delete");
         } else {
             parts.push("kwriteconfig6 --file " + f + " --group " + DEFAULTS_GROUP
-                + " --key " + k + " " + val);
+                + " --key " + k + " " + Shell.quote(String(val)));
         }
     }
     return parts.join("; ");
