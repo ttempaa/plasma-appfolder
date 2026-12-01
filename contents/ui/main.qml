@@ -227,6 +227,7 @@ PlasmoidItem {
         property int marginRight: 0
         property int marginBottom: 0
         property int marginLeft: 0
+        property string animationSpeed: "system"
 
         property bool reading: false
 
@@ -252,6 +253,7 @@ PlasmoidItem {
             marginRight = vals.marginRight;
             marginBottom = vals.marginBottom;
             marginLeft = vals.marginLeft;
+            animationSpeed = vals.animationSpeed;
             sharedDefaultsConfigured = vals.defaultsConfigured;
             applyDefaultsOnce(vals);
             // strictly after the shared defaults settled, so an explicit
@@ -594,6 +596,7 @@ PlasmoidItem {
 
         apps: root.visibleApps
         cellPx: root.cellSize + Kirigami.Units.gridUnit * 2
+        animationSpeed: sharedConfig.animationSpeed
         cols: root.gridCols
         maxVisibleRows: 5
 

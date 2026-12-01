@@ -5,6 +5,7 @@ import org.kde.plasma.core as PlasmaCore
 import org.kde.plasma.extras as PlasmaExtras
 import org.kde.kirigami as Kirigami
 
+import "code/Animation.js" as Animation
 import "code/Icons.js" as Icons
 
 PlasmaCore.Dialog {
@@ -14,6 +15,7 @@ PlasmaCore.Dialog {
     property int cellPx: 64
     property int cols: 2
     property int maxVisibleRows: 5
+    property string animationSpeed: "system"
 
     signal launched(var info)
     signal hovered(bool hovered)
@@ -111,7 +113,7 @@ PlasmaCore.Dialog {
 
                                 Behavior on hoverProgress {
                                     NumberAnimation {
-                                        duration: Kirigami.Units.longDuration
+                                        duration: Animation.durationMs(popup.animationSpeed, Kirigami.Units.longDuration)
                                         easing.type: Easing.OutQuad
                                     }
                                 }

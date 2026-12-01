@@ -7,6 +7,7 @@ import QtCore
 import org.kde.plasma.plasma5support as Plasma5Support
 import org.kde.kirigami as Kirigami
 
+import "code/Animation.js" as Animation
 import "code/SharedConf.js" as SharedConf
 
 Item {
@@ -21,6 +22,7 @@ Item {
     property int marginRight: 0
     property int marginBottom: 0
     property int marginLeft: 0
+    property string animationSpeed: "system"
 
     // defaults applied to newly added widgets
     property int defaultIconSize: 64
@@ -53,12 +55,20 @@ Item {
         category: SharedConf.DEFAULTS_GROUP
     }
 
+    Settings {
+        id: animationSnapshot
+
+        location: configShared.configUrl
+        category: SharedConf.ANIMATION_GROUP
+    }
+
     Component.onCompleted: {
         // value() returns raw INI strings; absent keys fall back to the page defaults
         marginTop = Number(generalSnapshot.value("marginTop", marginTop));
         marginRight = Number(generalSnapshot.value("marginRight", marginRight));
         marginBottom = Number(generalSnapshot.value("marginBottom", marginBottom));
         marginLeft = Number(generalSnapshot.value("marginLeft", marginLeft));
+        animationSpeed = animationSnapshot.value("speed", animationSpeed) + "";
         defaultIconSize = Number(defaultsSnapshot.value("iconSize", defaultIconSize));
         defaultGridMode = defaultsSnapshot.value("gridMode", defaultGridMode) + "";
         defaultGridMax = Number(defaultsSnapshot.value("gridMax", defaultGridMax));
@@ -100,7 +110,8 @@ Item {
             showFrame: defaultShowFrame,
             openOnHover: defaultOpenOnHover
         };
-        writeExec.connectSource(SharedConf.writeMarginsCmd(margins)
+        writeExec.connectSource(SharedConf.writeGroupCmd(SharedConf.GROUP, margins)
+            + "; " + SharedConf.writeGroupCmd(SharedConf.ANIMATION_GROUP, { speed: animationSpeed })
             + "; " + SharedConf.writeDefaultsCmd(defaults));
     }
 
@@ -121,6 +132,15 @@ Item {
 
     function scheduleWrite() {
         writeTimer.restart();
+    }
+
+    function syncSpeedBox() {
+        for (let i = 0; i < speedBox.count; ++i) {
+            if (speedBox.model[i].value === animationSpeed) {
+                speedBox.currentIndex = i;
+                break;
+            }
+        }
     }
 
     function syncSizeBox() {
@@ -166,6 +186,7 @@ Item {
     onMarginRightChanged: rightSpin.value = marginRight
     onMarginBottomChanged: bottomSpin.value = marginBottom
     onMarginLeftChanged: leftSpin.value = marginLeft
+    onAnimationSpeedChanged: syncSpeedBox()
     onDefaultIconSizeChanged: syncSizeBox()
     onDefaultGridModeChanged: syncGridBox()
     onDefaultGridMaxChanged: syncMaxGridBox()
@@ -284,6 +305,33 @@ Item {
                     text: i18n("Adjust on screen…")
                     onClicked: configShared.openMarginEditor()
                     QQC2.ToolTip.text: i18n("Drag the bands right on your screen and read exact pixel values.")
+                    QQC2.ToolTip.visible: hovered
+                }
+
+                SectionHeader {
+                    title: i18n("Animation")
+                    note: i18n("Shared by all app folder widgets; applied immediately.")
+                }
+
+                QQC2.ComboBox {
+                    id: speedBox
+
+                    hoverEnabled: true
+                    Kirigami.FormData.label: i18n("Animation speed:")
+                    textRole: "text"
+                    model: [
+                        { text: i18n("Follow system"), value: "system" },
+                        { text: i18n("Instant"), value: "instant" },
+                        { text: i18n("Fast (%1 ms)", Animation.FIXED_MS.fast), value: "fast" },
+                        { text: i18n("Normal (%1 ms)", Animation.FIXED_MS.normal), value: "normal" },
+                        { text: i18n("Slow (%1 ms)", Animation.FIXED_MS.slow), value: "slow" }
+                    ]
+                    onActivated: index => {
+                        animationSpeed = model[index].value;
+                        scheduleWrite();
+                    }
+                    Component.onCompleted: configShared.syncSpeedBox()
+                    QQC2.ToolTip.text: i18n("Duration of the animated effects in the popups of all app folder widgets.")
                     QQC2.ToolTip.visible: hovered
                 }
 

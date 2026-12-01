@@ -6,6 +6,7 @@ var DATA_DIR = "plasma-appfolder";
 var FILE = "appfolder.conf";
 var GROUP = "General";
 var MARGIN_KEYS = ["marginTop", "marginRight", "marginBottom", "marginLeft"];
+var ANIMATION_GROUP = "Animation";
 var DEFAULTS_GROUP = "Defaults";
 var DEFAULTS_KEYS = ["iconSize", "gridMode", "gridMax", "sortMode", "showFrame", "openOnHover"];
 // must mirror the <default> entries of these keys in contents/config/main.xml
@@ -20,8 +21,9 @@ var BASE_DEFAULTS = {
 // upper bound for a screen margin, shared by the spinboxes and the calibrator
 var MAX_MARGIN = 500;
 
-// returns normalized margins (0 for absent keys), parsed shared defaults
-// and the flags, or null when unparsable
+// returns normalized margins (0 for absent keys), the animation speed
+// ("system" for an absent key), parsed shared defaults and the flags, or
+// null when unparsable
 function normalize(raw) {
     var vals = {};
     for (var i = 0; i < MARGIN_KEYS.length; ++i) {
@@ -36,6 +38,7 @@ function normalize(raw) {
         }
         vals[MARGIN_KEYS[i]] = Math.max(0, n);
     }
+    vals.animationSpeed = raw.animationSpeed || "system";
     var gridModes = ["auto", "2", "3", "4"];
     var sortModes = ["name", "nameDesc", "file"];
     var bools = ["true", "false"];
@@ -127,6 +130,8 @@ function parseIni(text) {
             raw.configured = v;
         } else if (group === DEFAULTS_GROUP && DEFAULTS_KEYS.indexOf(k) !== -1) {
             raw[k] = v;
+        } else if (group === ANIMATION_GROUP && k === "speed") {
+            raw.animationSpeed = v;
         }
     }
     return raw;
@@ -136,11 +141,13 @@ function parseAll(stdout) {
     return normalize(parseIni(stdout));
 }
 
-function writeMarginsCmd(margins) {
+// values = { key: plain scalar, ... } of one group
+function writeGroupCmd(group, values) {
+    var f = quotedDataDir() + "/" + FILE;
     var parts = [];
-    for (var i = 0; i < MARGIN_KEYS.length; ++i) {
-        parts.push("kwriteconfig6 --file " + quotedDataDir() + "/" + FILE + " --group " + GROUP
-            + " --key " + MARGIN_KEYS[i] + " " + margins[MARGIN_KEYS[i]]);
+    for (var k in values) {
+        parts.push("kwriteconfig6 --file " + f + " --group " + group
+            + " --key " + k + " " + values[k]);
     }
     return parts.join("; ");
 }

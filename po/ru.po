@@ -218,6 +218,30 @@ msgstr "Общие для всех папок-виджетов; применяю
 msgid "Common"
 msgstr "Общие"
 
+msgid "Animation"
+msgstr "Анимация"
+
+msgid "Animation speed:"
+msgstr "Скорость анимации:"
+
+msgid "Follow system"
+msgstr "Как в системе"
+
+msgid "Instant"
+msgstr "Мгновенно"
+
+msgid "Fast (%1 ms)"
+msgstr "Быстро (%1 мс)"
+
+msgid "Normal (%1 ms)"
+msgstr "Обычно (%1 мс)"
+
+msgid "Slow (%1 ms)"
+msgstr "Медленно (%1 мс)"
+
+msgid "Duration of the animated effects in the popups of all app folder widgets."
+msgstr "Длительность анимаций во всплывающих панелях всех папок-виджетов."
+
 msgid "New widgets"
 msgstr "Новые виджеты"
 
