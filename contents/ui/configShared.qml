@@ -114,7 +114,7 @@ Item {
 
     // flush a pending debounce on close, or quick edits die with the page
     Component.onDestruction: {
-        if (writeTimer.active) {
+        if (writeTimer.running) {
             writeAll();
         }
     }
