@@ -15,7 +15,8 @@ DIST      := dist/plasma-appfolder-$(VERSION).plasmoid
 # qmllint's text report drops some errors, the JSON one has them all
 lint:
 	@report=$$(mktemp); \
-	$(QMLLINT) -I $(QMLDIR) --missing-property error --json $$report $(QML_FILES) >/dev/null 2>&1; status=$$?; \
+	$(QMLLINT) -I $(QMLDIR) --missing-property error --import error --missing-type error \
+		--json $$report $(QML_FILES) >/dev/null; status=$$?; \
 	jq -r '.files[] | .filename as $$f | .warnings[] | select(.id != "unqualified") | "\(.type): \($$f):\(.line):\(.column): \(.message)"' $$report; \
 	jq -r '"unqualified access findings, not gated: \([.files[].warnings[] | select(.id == "unqualified")] | length)"' $$report; \
 	rm -f $$report; exit $$status
