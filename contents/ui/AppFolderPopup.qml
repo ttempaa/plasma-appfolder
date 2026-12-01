@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Controls as QQC2
 
 import org.kde.plasma.core as PlasmaCore
+import org.kde.plasma.extras as PlasmaExtras
 import org.kde.kirigami as Kirigami
 
 import "code/Icons.js" as Icons
@@ -74,10 +75,9 @@ PlasmaCore.Dialog {
         Flickable {
 
             anchors.fill: parent
-            anchors.margins: Kirigami.Units.largeSpacing
             clip: true
             contentWidth: width
-            contentHeight: contentColumn.implicitHeight
+            contentHeight: contentColumn.implicitHeight + Kirigami.Units.largeSpacing * 2
             interactive: contentHeight > height
             boundsBehavior: Flickable.StopAtBounds
 
@@ -85,6 +85,9 @@ PlasmaCore.Dialog {
 
             Column {
                 id: contentColumn
+
+                x: Kirigami.Units.largeSpacing
+                y: Kirigami.Units.largeSpacing
 
                 Repeater {
                     model: popupContent.rows
@@ -98,6 +101,38 @@ PlasmaCore.Dialog {
 
                                 width: popup.cellPx
                                 height: tileColumn.implicitHeight + popupContent.rowPadding
+                                readonly property real hoverScale: 1.05
+
+                                property real hoverProgress: tileHover.hovered ? 1 : 0
+
+                                // theme icons come sharp in stock sizes only; a doubled raster stays sharp under the hover scale
+                                readonly property int iconRaster: hoverProgress > 0 ? 2 : 1
+
+                                Behavior on hoverProgress {
+                                    NumberAnimation {
+                                        duration: Kirigami.Units.longDuration
+                                        easing.type: Easing.OutQuad
+                                    }
+                                }
+
+                                transform: Scale {
+                                    origin.x: tile.width / 2
+                                    origin.y: tile.height / 2
+                                    xScale: 1 + (tile.hoverScale - 1) * tile.hoverProgress
+                                    yScale: xScale
+                                }
+
+                                HoverHandler {
+                                    id: tileHover
+                                }
+
+                                PlasmaExtras.Highlight {
+                                    width: tile.width
+                                    height: tile.height
+                                    hovered: true
+                                    opacity: tile.hoverProgress
+                                    visible: opacity > 0
+                                }
 
                                 Column {
                                     id: tileColumn
@@ -107,18 +142,26 @@ PlasmaCore.Dialog {
                                     anchors.horizontalCenter: parent.horizontalCenter
                                     spacing: Kirigami.Units.smallSpacing
 
-                                    // stock size only: scaled icons resample into blur
-                                    Kirigami.Icon {
-                                        id: appIcon
+                                    Item {
+                                        id: iconHolder
 
                                         anchors.horizontalCenter: parent.horizontalCenter
                                         width: popupContent.iconPx
                                         height: width
-                                        source: modelData ? modelData.icon : ""
+
+                                        Kirigami.Icon {
+                                            id: appIcon
+
+                                            anchors.centerIn: parent
+                                            width: iconHolder.width * tile.iconRaster
+                                            height: width
+                                            scale: 1 / tile.iconRaster
+                                            source: modelData ? modelData.icon : ""
+                                        }
                                     }
 
                                     QQC2.Label {
-                                        width: tile.width
+                                        width: tile.width - Kirigami.Units.smallSpacing * 4
                                         horizontalAlignment: Text.AlignHCenter
                                         wrapMode: Text.Wrap
                                         elide: Text.ElideRight
@@ -160,7 +203,7 @@ PlasmaCore.Dialog {
                                             // best-effort pixmap: a grab losing the race goes without one
                                             appIcon.grabToImage(result => {
                                                 tile.Drag.imageSource = result.url;
-                                            });
+                                            }, Qt.size(iconHolder.width, iconHolder.width));
                                             tile.Drag.active = true;
                                         }
                                     }
