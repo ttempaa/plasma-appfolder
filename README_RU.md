@@ -48,7 +48,7 @@ kpackagetool6 --type Plasma/Applet --install plasma-appfolder.plasmoid
 
 ### Из исходников
 
-Нужны `make` и `msgfmt` (пакет gettext):
+Нужны `make`, `jq`, `msgfmt` (пакет gettext) и `zip` или `bsdtar` (пакет libarchive):
 
 ```sh
 git clone https://github.com/ttempaa/plasma-appfolder
