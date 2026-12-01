@@ -21,7 +21,7 @@ PlasmoidItem {
 
     // the label may be wider than the icon (up to 1.75x), so long names
     // wrap naturally instead of breaking mid-word
-    implicitWidth: Math.max(root.cellSize, Math.min(Math.ceil(labelOneLine.implicitWidth) + 2, Math.round(root.cellSize * 1.75)))
+    implicitWidth: Math.max(root.cellSize, Math.min(Math.ceil(labelOneLine.width) + 2, Math.round(root.cellSize * 1.75)))
     implicitHeight: root.cellSize + Math.ceil(labelMetrics.height * 2) + Kirigami.Units.smallSpacing
 
     Layout.minimumWidth: root.implicitWidth
