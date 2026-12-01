@@ -625,6 +625,8 @@ PlasmoidItem {
     HoverHandler {
         id: widgetHover
 
+        cursorShape: Qt.PointingHandCursor
+
         onHoveredChanged: {
             if (!Plasmoid.configuration.openOnHover) {
                 return;
