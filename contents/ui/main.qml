@@ -548,6 +548,8 @@ PlasmoidItem {
             root.screenMargins,
             gap,
             { width: win.width, height: win.height });
+        // the dialog takes global coordinates, the view is one window per screen
+        const origin = win.contentItem.mapToGlobal(0, 0);
 
         popup.location = ({
             up: PlasmaCore.Types.BottomEdge,
@@ -555,8 +557,8 @@ PlasmoidItem {
             left: PlasmaCore.Types.RightEdge,
             right: PlasmaCore.Types.LeftEdge
         })[side];
-        popup.x = pos.x;
-        popup.y = pos.y;
+        popup.x = pos.x + origin.x;
+        popup.y = pos.y + origin.y;
     }
 
     function openPopup() {
